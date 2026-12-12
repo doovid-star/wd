@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>שולחן העבודה</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#faf8fb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151417" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon-48.png" sizes="48x48" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="שולחן העבודה">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+@font-face{font-family:Heebo;src:url(heebo-hebrew.woff2) format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+:root{color-scheme:light dark;--bg:#faf8fb;--ink:#141414;--muted:#625f64;--rule:#e4e1e5;--btn:#141414;--btnink:#d9ed69;--lime:#d9ed69}
+@media (prefers-color-scheme:dark){:root{--bg:#151417;--ink:#f4f2f5;--muted:#a5a1a8;--rule:#333137;--btn:#d9ed69;--btnink:#141414}}
+*{box-sizing:border-box;min-width:0}
+html{height:100%}
+body{margin:0;min-height:100%;min-height:100svh;background:var(--bg);color:var(--ink);font:17px/1.55 Heebo,system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Hebrew",Arial,sans-serif;display:grid;place-items:center;padding:max(28px,env(safe-area-inset-top)) 22px max(28px,env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
+main{width:min(400px,100%);text-align:center}
+.logo{display:block;width:132px;height:132px;margin:0 auto 30px;border-radius:30%;box-shadow:0 18px 40px -18px rgba(20,20,20,.55),0 0 0 1px var(--rule)}
+h1{margin:0 0 10px;font-size:36px;line-height:1.08;font-weight:800;letter-spacing:-.01em}
+p{margin:0 0 26px;color:var(--muted)}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;padding:0 20px;border:0;border-radius:16px;background:var(--btn);color:var(--btnink);font:inherit;font-size:18px;font-weight:700;line-height:1.2;text-decoration:none;cursor:pointer}
+.btn:focus-visible,.link:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
+.btn:active{transform:scale(.98)}
+.link{display:inline-block;margin-top:18px;padding:10px 6px;color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.note{margin:18px 0 0;padding:14px 16px;border:1px solid var(--rule);border-radius:14px;text-align:start;font-size:16px;color:var(--ink)}
+.ok{font-weight:700}
+#app .btn{margin-top:26px}
+.bar{height:4px;width:140px;margin:6px auto 0;border-radius:4px;background:var(--rule);overflow:hidden}
+.bar i{display:block;height:100%;width:40%;border-radius:4px;background:var(--ink);animation:slide 1.1s ease-in-out infinite alternate}
+@keyframes slide{from{transform:translateX(0)}to{transform:translateX(-150%)}}
+@media (prefers-reduced-motion:reduce){.bar i{animation:none;width:100%}.btn:active{transform:none}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main id="page">
+ <img class="logo" src="maskable-512.png" width="132" height="132" alt="">
+ <h1>שולחן העבודה</h1>
+
+ <section id="setup" hidden>
+  <p>מתקינים פעם אחת במסך הבית, ומשם הוא נפתח בלחיצה אחת, כמו אפליקציה.</p>
+  <button class="btn" id="install" type="button">התקנה במסך הבית</button>
+  <div class="note ok" id="done" role="status" hidden>הותקן. האייקון wd. נמצא עכשיו במסך הבית, ואפשר לסגור את הדף הזה.</div>
+  <div class="note" id="help" hidden>אם לא נפתח חלון התקנה: בכרום לוחצים על שלוש הנקודות ⋮ למעלה, בוחרים "הוספה למסך הבית" ואז "התקנה". אם כבר התקנת, האייקון כבר נמצא במסך הבית.</div>
+  <div class="note" id="ios" hidden>באייפון: בספארי לוחצים על כפתור השיתוף ובוחרים "הוספה למסך הבית".</div>
+  <a class="link" id="browser" href="#">פתיחה בדפדפן, בלי להתקין</a>
+ </section>
+
+ <section id="app" hidden>
+  <p id="opening">פותח את שולחן העבודה</p>
+  <div class="bar" id="bar" aria-hidden="true"><i></i></div>
+  <a class="btn" id="open" href="#" hidden>פתיחת שולחן העבודה</a>
+ </section>
+</main>
+<script>
+{
+ const TARGET='https://claude.ai/artifact/KnDmxo1VPyeVob5pRcQpTm';
+ const $=id=>document.getElementById(id);
+ const mode=m=>matchMedia('(display-mode: '+m+')').matches;
+ const inApp=mode('standalone')||mode('fullscreen')||mode('minimal-ui')||navigator.standalone===true||new URLSearchParams(location.search).has('app');
+ $('browser').href=TARGET;$('open').href=TARGET;
+
+ const store={get(k){try{return sessionStorage.getItem(k);}catch(e){return null;}},set(k,v){try{sessionStorage.setItem(k,v);}catch(e){}}};
+ const showOpen=()=>{$('opening').hidden=true;$('bar').hidden=true;$('open').hidden=false;};
+
+ if(inApp){
+  $('app').hidden=false;
+  if(store.get('wd.opened')==='1')showOpen();          // came back here from the dashboard (the close button): do not bounce again
+  else{store.set('wd.opened','1');setTimeout(showOpen,4000);location.replace(TARGET);}
+  addEventListener('pageshow',e=>{if(e.persisted)showOpen();});
+ }else{
+  $('setup').hidden=false;
+  let prompt=null;
+  const installed=()=>{$('install').hidden=true;$('help').hidden=true;$('done').hidden=false;};
+  const help=()=>{$('help').hidden=false;if(/iPhone|iPad|iPod/.test(navigator.userAgent))$('ios').hidden=false;};
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompt=e;$('help').hidden=true;});
+  addEventListener('appinstalled',installed);
+  $('install').addEventListener('click',async()=>{
+   if(!prompt){help();return;}
+   const p=prompt;prompt=null;
+   try{await p.prompt();const r=await p.userChoice;if(r&&r.outcome==='accepted')installed();}catch(e){help();}
+  });
+  setTimeout(()=>{if(!prompt&&$('done').hidden)help();},3500);
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+ }
+}
+</script>
+</body>
+</html>
